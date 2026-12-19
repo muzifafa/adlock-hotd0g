@@ -57,12 +57,15 @@ fi
 rm -rf "$DERIVED_DATA" "$PAYLOAD_DIR" "$IPA_PATH"
 mkdir -p "$BUILD_DIR"
 
-# -target (not -scheme): the repo intentionally ships no shared scheme.
+# -scheme (shared scheme in AdLock.xcodeproj/xcshareddata/xcschemes):
+# -derivedDataPath is only valid together with -scheme/-testProductsPath/
+# -xctestrun; using -target here fails with exit 64.
 xcodebuild \
   -project AdLock.xcodeproj \
-  -target AdLock \
+  -scheme AdLock \
   -configuration Release \
   -sdk iphoneos \
+  -destination 'generic/platform=iOS' \
   -derivedDataPath "$DERIVED_DATA" \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
