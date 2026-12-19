@@ -156,7 +156,7 @@ handle 缓存以规范化路径为键、NSLock 保护；XPC 在锁外执行，�
    `NSString **` 出参桥接、本地 XPC protocol 声明等需首次 macOS
    构建时核对。
 2. Photos 穿越层数（Containers 下四层）来自 WQ 文本；iOS 27.3
-   正式版上 WQ 可用（Felix 实测）是旁证，但 AdLock 的 Bundle ID/
+   正式版上 WQ 可用（真机实测）是旁证，但 AdLock 的 Bundle ID/
    签名组合下是否同样成立未验证。签名 application-identifier 必须
    与安装的 `com.muzifafa.adlock` 一致，否则大概率 4097。
 3. App Group `group.com.muzifafa.adlock` 对 hotd0g 本身按 WQ 说法不是
