@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — App/AppGroup container enumeration.
+// AdLock (com.muzifafa.adlock) — App/AppGroup container enumeration.
 //
 // Access goes through HotdogAccessProvider (subtask A): every directory read
 // happens while the corresponding AccessGrant handle is alive, and grants
@@ -45,7 +45,7 @@ enum ContainerCatalog {
     /// Synchronous and potentially slow: call off the main thread.
     static func enumerate(provider: HotdogAccessProvider,
                           log: @escaping (String) -> Void) -> [ContainerInfo] {
-        let selfBundleID = Bundle.main.bundleIdentifier ?? "com.felix.adlock"
+        let selfBundleID = Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock"
         var results: [ContainerInfo] = []
         var seenRoots = Set<String>()
 

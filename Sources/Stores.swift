@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — whitelist / custom-path persistence and logging.
+// AdLock (com.muzifafa.adlock) — whitelist / custom-path persistence and logging.
 //
 // Provenance: whitelist + custom-path concepts derived from Erosion-CN's
 // AdCacheBlockerView.swift (GPL-3.0); original re-implementation for AdLock.
@@ -27,8 +27,8 @@ struct WhitelistRule: Codable, Identifiable, Hashable, Sendable {
 final class WhitelistStore: @unchecked Sendable {
     static let shared = WhitelistStore()
 
-    private static let rulesKey = "com.felix.adlock.whitelistRules.v1"
-    private static let seededKey = "com.felix.adlock.whitelistSeeded.v1"
+    private static let rulesKey = "com.muzifafa.adlock.whitelistRules.v1"
+    private static let seededKey = "com.muzifafa.adlock.whitelistSeeded.v1"
     /// Known to crash on launch when its splash cache is locked.
     static let defaultSeedIdentifier = "com.smzdm.client.ios"
 
@@ -184,7 +184,7 @@ struct CustomPathRule: Codable, Identifiable, Hashable, Sendable {
 /// Thread-safe UserDefaults-backed store for manually added ad targets.
 final class CustomPathStore: @unchecked Sendable {
     static let shared = CustomPathStore()
-    private static let rulesKey = "com.felix.adlock.customPaths.v1"
+    private static let rulesKey = "com.muzifafa.adlock.customPaths.v1"
 
     private let lock = NSLock()
     private var cached: [CustomPathRule]

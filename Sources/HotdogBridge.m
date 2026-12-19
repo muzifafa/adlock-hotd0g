@@ -1,6 +1,6 @@
 //
 //  HotdogBridge.m
-//  AdLock (com.felix.adlock)
+//  AdLock (com.muzifafa.adlock)
 //
 //  SPDX-License-Identifier: GPL-3.0-or-later
 //

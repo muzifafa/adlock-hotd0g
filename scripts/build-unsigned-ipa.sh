@@ -17,8 +17,8 @@ BUILD_DIR="$APP_ROOT/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
 PAYLOAD_DIR="$BUILD_DIR/Payload"
 IPA_PATH="$BUILD_DIR/AdLock-unsigned.ipa"
-EXPECTED_BUNDLE_ID="com.felix.adlock"
-EXPECTED_APP_GROUP="group.com.felix.adlock"
+EXPECTED_BUNDLE_ID="com.muzifafa.adlock"
+EXPECTED_APP_GROUP="group.com.muzifafa.adlock"
 MIN_SDK_MAJOR=27
 MIN_SDK_MINOR=1
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — splash-ad scan + lock/restore engine.
+// AdLock (com.muzifafa.adlock) — splash-ad scan + lock/restore engine.
 //
 // Provenance: locking model (clear contents, 0444 sentinel, directory 0555,
 // single config file minimal payload + 0444, restore 0755/0644) derived
@@ -136,7 +136,7 @@ enum AdLockEngine {
             }
         }
         if let knownIdentifier {
-            let selfBundleID = Bundle.main.bundleIdentifier ?? "com.felix.adlock"
+            let selfBundleID = Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock"
             if AdRules.shouldSkipContainer(identifier: knownIdentifier,
                                            isAppGroup: ref.isAppGroup,
                                            selfBundleID: selfBundleID) {
@@ -473,7 +473,7 @@ enum AdLockEngine {
                         if let identifier,
                            AdRules.shouldSkipContainer(
                                identifier: identifier, isAppGroup: ref.isAppGroup,
-                               selfBundleID: Bundle.main.bundleIdentifier ?? "com.felix.adlock") {
+                               selfBundleID: Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock") {
                             return nil
                         }
                         let container = ContainerInfo(rootPath: ref.rootPath,

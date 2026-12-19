@@ -1,6 +1,6 @@
 # AdLock App 本体说明（子任务 B）
 
-Bundle ID `com.felix.adlock`，简体中文 UI，部署目标 iOS 17.0，只做开屏广告
+Bundle ID `com.muzifafa.adlock`，简体中文 UI，部署目标 iOS 17.0，只做开屏广告
 精准锁死，明确排除 MobileGestalt 等其他功能。
 
 ## 文件与职责

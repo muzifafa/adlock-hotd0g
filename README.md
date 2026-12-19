@@ -2,8 +2,8 @@
 
 只做一件事的 iOS App：锁死目标 App 的开屏广告。无其它功能面。
 
-- Bundle ID：`com.felix.adlock`
-- App Group：`group.com.felix.adlock`
+- Bundle ID：`com.muzifafa.adlock`
+- App Group：`group.com.muzifafa.adlock`
 - 最低系统：iOS 17.0（部署目标）；构建 SDK 要求 iOS 27.1 或更高（见下）
 - 界面语言：简体中文
 
@@ -39,10 +39,10 @@ runner 核实证据见 `docs/BUILD_NOTES.md`。
 
 未签名包不能直接安装，必须用自己的证书/签名工具签名。签名时逐项确认：
 
-1. **不要改 Bundle ID**：保持 `com.felix.adlock`。签名工具若默认
+1. **不要改 Bundle ID**：保持 `com.muzifafa.adlock`。签名工具若默认
    随机化/加后缀 Bundle ID，必须关掉该选项。
 2. **App Group 必须保留且一致**：entitlements 含
-   `com.apple.security.application-groups = [group.com.felix.adlock]`。
+   `com.apple.security.application-groups = [group.com.muzifafa.adlock]`。
    证书/描述文件需支持 App Group；签名工具里与 App Group 相关的
    开关按工具说明设置，最终以签完后包内 entitlements 实测为准，
    不要只看开关名字。
@@ -64,8 +64,8 @@ AdLock 只保存该文件夹的书签数据，不读取其中内容。状态显�
 “carrier 已就绪”后才能扫描；书签失效或 XPC 被拒时，按 App 内
 诊断重新选择文件夹，必要时重启手机后再试。
 
-签名三项与 carrier 是两件事：Bundle ID 保持 `com.felix.adlock`、
-App Group 保持 `group.com.felix.adlock`、尽量保留 Siri
+签名三项与 carrier 是两件事：Bundle ID 保持 `com.muzifafa.adlock`、
+App Group 保持 `group.com.muzifafa.adlock`、尽量保留 Siri
 entitlement；carrier 则在真机首次运行时单独设置。
 
 ## 单项测试与回滚

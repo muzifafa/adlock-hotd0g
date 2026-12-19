@@ -1,7 +1,7 @@
 # NOTICE
 
 AdLock — 开屏广告锁定工具
-Bundle ID: `com.felix.adlock`
+Bundle ID: `com.muzifafa.adlock`
 
 ## License
 

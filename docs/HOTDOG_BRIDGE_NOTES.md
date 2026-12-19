@@ -1,7 +1,7 @@
 # HotdogBridge 说明（子任务 A）
 
 范围：只做开屏广告精准锁死所需的 hotd0g 授权桥。Bundle ID
-`com.felix.adlock`，App Group `group.com.felix.adlock`，明确排除
+`com.muzifafa.adlock`，App Group `group.com.muzifafa.adlock`，明确排除
 MobileGestalt。本子任务只写了四个文件：
 
 - `app/Sources/HotdogBridge.h`
@@ -158,8 +158,8 @@ handle 缓存以规范化路径为键、NSLock 保护；XPC 在锁外执行，�
 2. Photos 穿越层数（Containers 下四层）来自 WQ 文本；iOS 27.3
    正式版上 WQ 可用（Felix 实测）是旁证，但 AdLock 的 Bundle ID/
    签名组合下是否同样成立未验证。签名 application-identifier 必须
-   与安装的 `com.felix.adlock` 一致，否则大概率 4097。
-3. App Group `group.com.felix.adlock` 对 hotd0g 本身按 WQ 说法不是
+   与安装的 `com.muzifafa.adlock` 一致，否则大概率 4097。
+3. App Group `group.com.muzifafa.adlock` 对 hotd0g 本身按 WQ 说法不是
    必需；保留它不影响本桥（carrier 存标准 UserDefaults，未用 group
    suite）。全能签是否勾选应用程序组、是否加 Siri entitlement，
    需真机对照（AUDIT.md 有建议顺序）。

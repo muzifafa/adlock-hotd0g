@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 //  AccessProvider.swift
-//  AdLock (com.felix.adlock, App Group group.com.felix.adlock)
+//  AdLock (com.muzifafa.adlock, App Group group.com.muzifafa.adlock)
 //
 //  Swift face of the hotd0g bridge (HotdogBridge.h/.m). The technique is
 //  hotd0g by Simon Münch (lostfnm); see docs/HOTDOG_BRIDGE_NOTES.md for

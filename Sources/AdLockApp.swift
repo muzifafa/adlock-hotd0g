@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — splash-ad cache locking only. No MobileGestalt.
+// AdLock (com.muzifafa.adlock) — splash-ad cache locking only. No MobileGestalt.
 //
 // Provenance: feature concepts derived from Erosion-CN's
 // AdCacheBlockerView.swift (GPL-3.0, github.com/Kianuni/Erosion-CN) and the

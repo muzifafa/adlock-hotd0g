@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.felix.adlock</string>
+		<string>group.com.muzifafa.adlock</string>
 	</array>
 	<key>com.apple.developer.siri</key>
 	<true/>

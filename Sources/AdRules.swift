@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — splash-ad cache locking only. No MobileGestalt.
+// AdLock (com.muzifafa.adlock) — splash-ad cache locking only. No MobileGestalt.
 //
 // Provenance: the rule *concepts* (ad-SDK directory names, per-app splash
 // paths, sentinel + 0555/0444 locking, whitelist/custom-path model) are
@@ -49,7 +49,7 @@ enum AdRules {
         "group.com.apple.",
         "systemgroup.",
         "group.com.jbdotparty.",
-        "group.com.felix.adlock",
+        "group.com.muzifafa.adlock",
         "group.com.nssurge.",
         "group.com.liguangming.",
         "group.com.luo.",

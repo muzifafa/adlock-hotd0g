@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AdLock (com.felix.adlock) — SwiftUI interface (Simplified Chinese).
+// AdLock (com.muzifafa.adlock) — SwiftUI interface (Simplified Chinese).
 //
 // Provenance: feature concepts derived from Erosion-CN's
 // AdCacheBlockerView.swift (GPL-3.0); original re-implementation for AdLock.
@@ -19,7 +19,7 @@ final class AdLockViewModel: ObservableObject {
     private let whitelistStore = WhitelistStore.shared
     private let customStore = CustomPathStore.shared
     /// Serial queue for every scan / lock / restore so grants never overlap.
-    private let workQueue = DispatchQueue(label: "com.felix.adlock.work",
+    private let workQueue = DispatchQueue(label: "com.muzifafa.adlock.work",
                                           qos: .userInitiated)
 
     @Published private(set) var carrierReady = false
@@ -58,7 +58,7 @@ final class AdLockViewModel: ObservableObject {
         whitelistRules = whitelistStore.snapshot()
         customRules = customStore.snapshot()
         refreshCarrier()
-        logStore.log("AdLock 启动（\(Bundle.main.bundleIdentifier ?? "com.felix.adlock")）")
+        logStore.log("AdLock 启动（\(Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock")）")
         logStore.log("carrier 状态：\(carrierStatus)")
     }
 
@@ -1034,7 +1034,7 @@ private struct LogTab: View {
             LabeledContent("carrier", value: vm.carrierReady ? "已就绪" : "未就绪")
             LabeledContent("状态", value: vm.carrierStatus)
             LabeledContent("Bundle ID",
-                           value: Bundle.main.bundleIdentifier ?? "com.felix.adlock")
+                           value: Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock")
             LabeledContent("系统", value: "iOS \(UIDevice.current.systemVersion)")
             if !vm.diagnostics.isEmpty {
                 Text(vm.diagnostics)
@@ -1062,7 +1062,7 @@ private struct LogTab: View {
     private var diagnosticsText: String {
         """
         AdLock 诊断
-        Bundle ID: \(Bundle.main.bundleIdentifier ?? "com.felix.adlock")
+        Bundle ID: \(Bundle.main.bundleIdentifier ?? "com.muzifafa.adlock")
         iOS: \(UIDevice.current.systemVersion)
         carrierReady: \(vm.carrierReady)
         status: \(vm.carrierStatus)

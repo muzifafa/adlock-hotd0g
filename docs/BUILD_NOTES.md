@@ -73,7 +73,7 @@ app's `DTSDKName` during validation.
   `DEVELOPMENT_TEAM`, manual signing style. Entitlements therefore
   are not embedded at build time; the script copies
   `AdLock.entitlements` into the `.app` for the signer to apply and
-  for CI validation (App Group `group.com.felix.adlock`,
+  for CI validation (App Group `group.com.muzifafa.adlock`,
   `com.apple.developer.siri = true`).
 - Deployment target iOS 17.0, `VALID_ARCHS = arm64`,
   `SWIFT_VERSION = 5.0` (conservative; raise only with source
@@ -92,7 +92,7 @@ app's `DTSDKName` during validation.
    SDK version/path) before building, and again inside the script.
 2. `unzip -t` on the IPA; Payload layout contains
    `Payload/AdLock.app/{Info.plist, AdLock, AdLock.entitlements}`.
-3. `CFBundleIdentifier == com.felix.adlock`.
+3. `CFBundleIdentifier == com.muzifafa.adlock`.
 4. Entitlements App Group and Siri values as above; `DTSDKName`
    printed for the record.
 5. Artifact `AdLock-unsigned-ipa` on success;
