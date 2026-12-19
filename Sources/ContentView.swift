@@ -442,6 +442,13 @@ private struct LockTab: View {
                         entrySection(entry)
                     }
                 }
+                Section {
+                    Link(destination: URL(string: "https://github.com/muzifafa/adlock-hotd0g")!) {
+                        Label("GitHub 仓库", systemImage: "link")
+                    }
+                } footer: {
+                    Text("个人修复版：提取 Erosion 开屏广告封锁，适配 iOS 27.3（hotd0g）。致谢原作者，详见仓库 README。")
+                }
             }
             .listStyle(.insetGrouped)
             .navigationTitle("开屏广告锁死")
