@@ -113,7 +113,7 @@ enum ContainerCatalog {
                     continue
                 }
                 results.append(ContainerInfo(rootPath: root,
-                                             isAppGroup: isAppGroup,
+                                             isAppGroup: isGroup,
                                              identifier: identifier,
                                              identifierSource: source))
             }
