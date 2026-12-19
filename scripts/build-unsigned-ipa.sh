@@ -53,6 +53,15 @@ if (( SDK_MAJOR < MIN_SDK_MAJOR || (SDK_MAJOR == MIN_SDK_MAJOR && SDK_MINOR < MI
   fi
 fi
 
+# --- App icon ---------------------------------------------------------------
+# The icon PNG cannot travel through the UTF-8 snapshot push, so it is stored
+# base64-encoded in assets/AppIcon.png.b64 and decoded here before building.
+if [[ -f assets/AppIcon.png.b64 ]]; then
+  mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
+  python3 -c "import base64;open('Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png','wb').write(base64.b64decode(open('assets/AppIcon.png.b64').read()))"
+  echo "Decoded app icon from assets/AppIcon.png.b64"
+fi
+
 # --- Build (unsigned) -------------------------------------------------------
 rm -rf "$DERIVED_DATA" "$PAYLOAD_DIR" "$IPA_PATH"
 mkdir -p "$BUILD_DIR"

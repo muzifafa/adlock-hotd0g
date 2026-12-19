@@ -198,6 +198,7 @@
 		AA00000000000000000000F0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
 				CODE_SIGN_ENTITLEMENTS = Sources/AdLock.entitlements;
 				CODE_SIGN_IDENTITY = "";
@@ -233,6 +234,7 @@
 		AA0000000000000000000100 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
 				CODE_SIGN_ENTITLEMENTS = Sources/AdLock.entitlements;
 				CODE_SIGN_IDENTITY = "";
