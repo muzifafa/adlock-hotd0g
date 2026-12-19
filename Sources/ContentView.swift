@@ -259,7 +259,7 @@ final class AdLockViewModel: ObservableObject {
         whitelistStore.removeExactPath(target.path)
         whitelistRules = whitelistStore.snapshot()
         recomputeWhitelistFlags()
-        logStore.log("已取消路径加白：\(target.path)")
+        logStore.log("已取消忽略路径：\(target.path)")
     }
 
     private func recomputeWhitelistFlags() {
@@ -725,7 +725,7 @@ private struct TargetRow: View {
                     Button {
                         vm.removeWhitelistForTarget(target)
                     } label: {
-                        Label("取消加白", systemImage: "shield.slash")
+                        Label("取消忽略", systemImage: "shield.slash")
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -735,7 +735,7 @@ private struct TargetRow: View {
                     Button {
                         vm.addWhitelistPath(target.path, note: target.label)
                     } label: {
-                        Label("加白", systemImage: "checkmark.shield")
+                        Label("忽略", systemImage: "checkmark.shield")
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)

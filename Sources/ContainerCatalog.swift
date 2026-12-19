@@ -132,6 +132,28 @@ enum ContainerCatalog {
     /// Must be called while a grant for `containerRoot` is alive.
     static func readIdentifier(containerRoot: String,
                                isAppGroup: Bool) -> (identifier: String?, source: String) {
+        // 0) Container-manager xattrs on the container directory (the
+        //    metadata plist is usually root-only mode 600, so this and the
+        //    container_query map below are the paths that actually work;
+        //    same approach as WQFiles). iOS 27.2+ replaced the plain
+        //    identifier attribute with a multi-line identity attribute.
+        if let data = readXattr(path: containerRoot,
+                                name: "com.apple.containermanager.identifier"),
+           let text = String(data: data, encoding: .utf8)?
+               .trimmingCharacters(in: .whitespacesAndNewlines),
+           AdPath.looksLikeIdentifier(text) {
+            return (text, "xattr-identifier")
+        }
+        if let data = readXattr(path: containerRoot,
+                                name: "com.apple.containermanager.identity"),
+           let id = identifierFromIdentityAttribute(data) {
+            return (id, "xattr-identity")
+        }
+        if let id = containerQueryMap()[AdPath.canonical(containerRoot)],
+           AdPath.looksLikeIdentifier(id) {
+            return (id, "container-query")
+        }
+
         // 1) Container-manager metadata plist inside the container root.
         //    Known key: MCMMetadataIdentifier. We also probe a few plausible
         //    key spellings and, failing that, search the plist recursively
@@ -255,6 +277,91 @@ enum ContainerCatalog {
         default:
             return nil
         }
+    }
+
+    /// Parse the iOS 27.2+ identity attribute: text lines such as
+    /// "v: 01", "schema: 002", "uuid: …", "identifier: group.com.example".
+    /// Returns nil when there is no identifier line or several.
+    private static func identifierFromIdentityAttribute(_ data: Data) -> String? {
+        guard !data.isEmpty, data.count <= 4096,
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        var found: String?
+        for raw in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard line.hasPrefix("identifier:") else { continue }
+            let ident = line.dropFirst("identifier:".count)
+                .trimmingCharacters(in: .whitespaces)
+            guard AdPath.looksLikeIdentifier(ident) else { return nil }
+            if found != nil { return nil }
+            found = ident
+        }
+        return found
+    }
+
+    // MARK: - container_query enumeration (libsystem_containermanager)
+
+    private typealias CQCreate = @convention(c) () -> UnsafeMutableRawPointer?
+    private typealias CQSetClass = @convention(c) (UnsafeMutableRawPointer?, UInt64) -> Void
+    private typealias CQIterate = @convention(c) (
+        UnsafeMutableRawPointer?,
+        @convention(block) (UnsafeMutableRawPointer?) -> Bool) -> Void
+    private typealias CQFree = @convention(c) (UnsafeMutableRawPointer?) -> Void
+    private typealias COGetString = @convention(c) (
+        UnsafeMutableRawPointer?) -> UnsafePointer<CChar>?
+
+    private static var cachedQueryMap: [String: String]?
+    private static var cachedQueryAt: TimeInterval = 0
+    private static let queryLock = NSLock()
+
+    /// Path → identifier for every container the container manager knows,
+    /// across the classes WQFiles queries (app, AppGroup, extensions…).
+    /// Cached briefly; enumeration runs per scan, not per row.
+    private static func containerQueryMap() -> [String: String] {
+        queryLock.lock()
+        defer { queryLock.unlock() }
+        let now = Date.timeIntervalSinceReferenceDate
+        if let cachedQueryMap, now - cachedQueryAt < 60 {
+            return cachedQueryMap
+        }
+        var map: [String: String] = [:]
+        if let mgr = dlopen("/usr/lib/system/libsystem_containermanager.dylib",
+                            RTLD_NOW | RTLD_LOCAL) {
+            defer { dlclose(mgr) }
+            func sym<T>(_ name: String, as type: T.Type) -> T? {
+                guard let ptr = dlsym(mgr, name) else { return nil }
+                return unsafeBitCast(ptr, to: T.self)
+            }
+            if let create = sym("container_query_create", as: CQCreate.self),
+               let setClass = sym("container_query_set_class", as: CQSetClass.self),
+               let iterate = sym("container_query_iterate_results_sync", as: CQIterate.self),
+               let freeQuery = sym("container_query_free", as: CQFree.self),
+               let getPath = sym("container_object_get_path", as: COGetString.self) {
+                let getIdentifier = sym("container_object_get_identifier", as: COGetString.self)
+                    ?? sym("container_result_get_identifier", as: COGetString.self)
+                if let getIdentifier {
+                    for cls: UInt64 in [0, 2, 5, 7, 8, 10, 11, 13] {
+                        guard let query = create() else { continue }
+                        setClass(query, cls)
+                        iterate(query) { object in
+                            guard let object,
+                                  let pathPtr = getPath(object),
+                                  let idPtr = getIdentifier(object) else { return true }
+                            let path = String(cString: pathPtr)
+                            let ident = String(cString: idPtr)
+                            if !path.isEmpty, !ident.isEmpty {
+                                let key = AdPath.canonical(path)
+                                if map[key] == nil { map[key] = ident }
+                            }
+                            return true
+                        }
+                        freeQuery(query)
+                    }
+                }
+            }
+        }
+        cachedQueryMap = map
+        cachedQueryAt = now
+        return map
     }
 
     private static func readXattr(path: String, name: String) -> Data? {
