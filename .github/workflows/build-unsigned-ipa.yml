@@ -1,0 +1,61 @@
+name: Build unsigned IPA
+
+# This workflow assumes the app/ directory is the repository root
+# (AdLock.xcodeproj, Sources/, scripts/ at the top level).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build AdLock-unsigned.ipa
+    # Verified 2026-12-19 against GitHub's official runner list:
+    # `xcode-27` is a GA arm64 image (macOS 27) whose default Xcode is
+    # 27.1 with the iOS 27.1 SDK, satisfying the SDK stamp >= 27.1
+    # requirement. `macos-26`/`macos-latest` only carry Xcode 26.x
+    # (iOS 26 SDK) and there is no `macos-27` label. See docs/BUILD_NOTES.md.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Print toolchain versions
+        run: |
+          sw_vers
+          ls -d /Applications/Xcode*.app || true
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Build and package unsigned IPA
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build
+          bash scripts/build-unsigned-ipa.sh 2>&1 | tee build/build.log
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdLock-unsigned-ipa
+          path: build/AdLock-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdLock-build-logs
+          path: |
+            build/build.log
+            build/DerivedData/Logs/**
+          if-no-files-found: ignore
