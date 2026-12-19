@@ -1,11 +1,45 @@
-# AdLock
+# AdLock（个人修复版）
 
-只做一件事的 iOS App：锁死目标 App 的开屏广告。无其它功能面。
+> **性质说明**：本仓库是个人自用的修复/提取版，**不是原作者发布的版本**。
+> 它只提取 Erosion 的开屏广告封锁功能，适配 **iOS 27.3 正式版**，
+> 使用 **hotd0g** 沙盒逃逸链完成跨容器读写。
 
-- Bundle ID：`com.muzifafa.adlock`
-- App Group：`group.com.muzifafa.adlock`
-- 最低系统：iOS 17.0（部署目标）；构建 SDK 要求 iOS 27.1 或更高（见下）
-- 界面语言：简体中文
+## 致谢与来源
+
+- [jailbreakdotparty/Erosion](https://github.com/jailbreakdotparty/Erosion)：上游原作（GPL-3.0）。
+- [Kianuni/Erosion-CN](https://github.com/Kianuni/Erosion-CN)：开屏广告精准封锁功能
+  （`AdCacheBlockerView.swift`，扫描广告 SDK 缓存、清素材、目录锁 `0555`、
+  `.erosion_adlock` 哨兵文件）源自此 fork（GPL-3.0）。
+- [kolbicz/WQFiles](https://github.com/kolbicz/WQFiles)：hotd0g 链的容器枚举与
+  跨容器 `chmod` 实现参考（GPL-3.0-or-later）；hotd0g 原始研究见
+  [lostfnm/hotd0g](https://github.com/lostfnm/hotd0g)。
+- 图标源自 Erosion 原项目的 PreviewIcon。
+
+## 本修复版做了什么
+
+1. **只提取开屏广告封锁**：保留 Erosion-CN 的扫描规则、路径库、白名单、
+   清素材、哨兵与权限逻辑；不含 MobileGestalt 等其它功能。
+2. **适配 iOS 27.3 正式版**：Erosion/Erosion-CN 原用的 worse_query 链在
+   iOS 27.3 已失效，改为 hotd0g 链（iOS 27.3 正式版可用）。
+3. **carrier 自动发现**：自签名环境下文件夹选择器点「打开」无反应，
+   改为按 WQFiles 的做法自动发现 carrier（自身 Documents、Mobile
+   Documents、File Provider Storage 等），免手动选文件夹；选择器保留为兜底。
+4. **容器名识别**：用 containermanager xattr + `container_query` 枚举
+   对应容器与 App，不再大面积显示「未知容器」。
+5. **签名注意**：包内默认 Bundle ID 为 `com.muzifafa.adlock`；若签名证书
+   不是通配证书，签名时必须把 Bundle ID 改成证书
+   application-identifier 的后缀，否则 hotd0g 会以 XPC 4097 拒绝
+   （签名识别与安装 ID 不一致）。改后会与同证书的其它 hotd0g 工具
+   共用同一位置、互相覆盖。
+6. 图标以 base64 文本存 `assets/AppIcon.png.b64`（快照推送只带 UTF-8），
+   构建脚本在编译前解码写入 AppIcon。
+
+## 许可证
+
+GNU General Public License v3.0，全文见 `LICENSE`；来源与归因见
+`NOTICE.md`。分发修改版须保留版权与许可证声明并标明修改。
+
+---
 
 ## 构建未签名 IPA
 
@@ -39,8 +73,9 @@ runner 核实证据见 `docs/BUILD_NOTES.md`。
 
 未签名包不能直接安装，必须用自己的证书/签名工具签名。签名时逐项确认：
 
-1. **不要改 Bundle ID**：保持 `com.muzifafa.adlock`。签名工具若默认
-   随机化/加后缀 Bundle ID，必须关掉该选项。
+1. **Bundle ID 与证书一致**：包内默认 `com.muzifafa.adlock`；通配证书
+   可保持不变，非通配证书签名时必须改成证书 application-identifier
+   的后缀，否则 hotd0g XPC 4097 拒绝（见上文修复说明第 5 条）。
 2. **App Group 必须保留且一致**：entitlements 含
    `com.apple.security.application-groups = [group.com.muzifafa.adlock]`。
    证书/描述文件需支持 App Group；签名工具里与 App Group 相关的
@@ -58,15 +93,14 @@ runner 核实证据见 `docs/BUILD_NOTES.md`。
 ## carrier 说明
 
 carrier 不是证书，也不是 App Group。它是 hotd0g 需要的一份真实
-FileProvider 书签：首次打开 AdLock 后，在 App 内选择一个文件夹
-（“我的 iPhone”下或 iCloud Drive 中均可，iCloud Drive 不是必需），
-AdLock 只保存该文件夹的书签数据，不读取其中内容。状态显示
-“carrier 已就绪”后才能扫描；书签失效或 XPC 被拒时，按 App 内
-诊断重新选择文件夹，必要时重启手机后再试。
+FileProvider 书签。本修复版会自动发现 carrier（见上文第 3 条），
+状态显示“carrier 已就绪”后即可扫描；自动发现失败时可在 App 内
+手动选择文件夹兜底（自签名环境下选择器可能点「打开」无反应，
+这正是改自动发现的原因）。
 
-签名三项与 carrier 是两件事：Bundle ID 保持 `com.muzifafa.adlock`、
+签名三项与 carrier 是两件事：Bundle ID 按证书类型处理（见上）、
 App Group 保持 `group.com.muzifafa.adlock`、尽量保留 Siri
-entitlement；carrier 则在真机首次运行时单独设置。
+entitlement；carrier 由 App 自动发现，一般无需手动设置。
 
 ## 单项测试与回滚
 
