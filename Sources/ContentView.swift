@@ -408,7 +408,6 @@ private struct LockTab: View {
     @EnvironmentObject private var vm: AdLockViewModel
     @State private var searchText = ""
     @State private var showEmptyContainers = false
-    @State private var showCarrierPicker = false
     @State private var confirmLockAll = false
     @State private var confirmRestoreAll = false
 
@@ -458,10 +457,6 @@ private struct LockTab: View {
                     .disabled(!vm.carrierReady || vm.isBusy)
                 }
             }
-            .sheet(isPresented: $showCarrierPicker) {
-                FolderPicker { url in vm.setCarrier(url: url) }
-                    .ignoresSafeArea()
-            }
             .confirmationDialog("一键全锁 \(vm.pendingLockTargets.count) 项？",
                                 isPresented: $confirmLockAll,
                                 titleVisibility: .visible) {
@@ -506,7 +501,7 @@ private struct LockTab: View {
                 }
             }
             Button {
-                showCarrierPicker = true
+                FolderPickerPresenter.shared.present { url in vm.setCarrier(url: url) }
             } label: {
                 Label(vm.carrierReady ? "更换 carrier 文件夹" : "选择 carrier 文件夹",
                       systemImage: "folder.badge.plus")
@@ -1117,48 +1112,25 @@ private struct LogTab: View {
     }
 }
 
-
-// MARK: - Folder picker (carrier)
-
-private struct FolderPicker: UIViewControllerRepresentable {
-    let onPick: (URL) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onPick: onPick, dismiss: { dismiss() })
-    }
-
-    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let picker = UIDocumentPickerViewController(
-            forOpeningContentTypes: [.folder], asCopy: false)
-        picker.delegate = context.coordinator
+/// Direct UIKit presentation (WQ Files route): embedding the folder picker
+/// in a SwiftUI sheet makes its Open button dead under some signing tools.
+final class FolderPickerPresenter: NSObject, UIDocumentPickerDelegate {
+    static let shared = FolderPickerPresenter()
+    private var onPick: ((URL) -> Void)?
+    func present(onPick: @escaping (URL) -> Void) {
+        self.onPick = onPick
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
+        picker.delegate = self
         picker.allowsMultipleSelection = false
-        picker.shouldShowFileExtensions = true
-        return picker
+        picker.modalPresentationStyle = .formSheet
+        var top = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController }.first
+        while let presented = top?.presentedViewController { top = presented }
+        top?.present(picker, animated: true)
     }
-
-    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController,
-                                context: Context) {}
-
-    final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        private let onPick: (URL) -> Void
-        private let dismiss: () -> Void
-
-        init(onPick: @escaping (URL) -> Void, dismiss: @escaping () -> Void) {
-            self.onPick = onPick
-            self.dismiss = dismiss
-        }
-
-        func documentPicker(_ controller: UIDocumentPickerViewController,
-                            didPickDocumentsAt urls: [URL]) {
-            if let url = urls.first {
-                onPick(url)
-            }
-            dismiss()
-        }
-
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-            dismiss()
-        }
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        if let url = urls.first { onPick?(url) }
+        onPick = nil
     }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onPick = nil }
 }

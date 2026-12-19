@@ -631,6 +631,52 @@ void adlock_clear_carrier(void)
     adlock_set_status(@"carrier 未设置");
 }
 
+// Automatic carrier discovery (WQ Files route): the picker is unreliable
+// under some signing tools (tap Open does nothing), so first try bookmarks
+// we can make ourselves: own Documents (shared in Files), Mobile Documents
+// and its provider children, File Provider Storage folders.
+static BOOL adlock_try_carrier_path(NSString *path)
+{
+    NSData *bm = adlock_bookmark_for_path(path, NULL);
+    NSString *blob = nil;
+    if (!bm || !adlock_carrier_from_bookmark(bm, &blob)) return NO;
+    adlock_install_carrier(bm, blob);
+    adlock_set_status([NSString stringWithFormat:@"carrier 已自动获取（%@）", path.lastPathComponent]);
+    return YES;
+}
+static BOOL adlock_scan_carrier_dir(NSString *dir, NSUInteger depth)
+{
+    if (adlock_try_carrier_path(dir)) return YES;
+    if (!depth) return NO;
+    NSArray *entries = [[NSFileManager.defaultManager contentsOfDirectoryAtPath:dir error:NULL]
+                        sortedArrayUsingSelector:@selector(compare:)];
+    NSUInteger checked = 0;
+    for (NSString *e in entries) {
+        if ([e hasPrefix:@"."]) continue;
+        NSString *child = [dir stringByAppendingPathComponent:e];
+        if (adlock_try_carrier_path(child)) return YES;
+        if (depth > 1 && adlock_scan_carrier_dir(child, depth - 1)) return YES;
+        if (++checked >= 16) break;
+    }
+    return NO;
+}
+static BOOL adlock_find_automatic_carrier(void)
+{
+    NSString *ownDocs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    if (ownDocs.length && adlock_try_carrier_path(ownDocs)) return YES;
+    NSString *docs = @"/private/var/mobile/Library/Mobile Documents";
+    if (adlock_try_carrier_path(docs)) return YES;
+    if (adlock_try_carrier_path([docs stringByAppendingPathComponent:@"com~apple~CloudDocs"])) return YES;
+    if (adlock_scan_carrier_dir(docs, 2)) return YES;
+    NSString *root = @"/private/var/mobile/Containers/Shared/AppGroup";
+    for (NSString *child in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:NULL]) {
+        NSString *storage = [[root stringByAppendingPathComponent:child]
+                             stringByAppendingPathComponent:@"File Provider Storage"];
+        if (adlock_scan_carrier_dir(storage, 2)) return YES;
+    }
+    return NO;
+}
+
 BOOL adlock_restore_carrier(void)
 {
     NSRecursiveLock *lock = adlock_lock();
@@ -641,6 +687,7 @@ BOOL adlock_restore_carrier(void)
 
     NSData *saved = [NSUserDefaults.standardUserDefaults dataForKey:kCarrierDefaultsKey];
     if (!saved.length) {
+        if (adlock_find_automatic_carrier()) return YES;
         [lock lock];
         gCarrierStale = NO;
         [lock unlock];
