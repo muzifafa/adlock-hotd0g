@@ -1,21 +1,26 @@
-# AdLock（个人修复版）
+# AdLock — iOS 27.3 开屏广告精准封锁
 
-> **性质说明**：本仓库是个人自用的修复/提取版，**不是原作者发布的版本**。
-> 它只提取 Erosion 的开屏广告封锁功能，适配 **iOS 27.3 正式版**，
-> 使用 **hotd0g** 沙盒逃逸链完成跨容器读写。
+**Erosion 在 iOS 27.3 正式版上已经失效，AdLock 把它救回来了。**
+
+原版走的 worse_query 链在 27.3 被苹果封死，扫描直接归零。AdLock 只提取
+Erosion-CN 的开屏广告精准封锁功能，整条链换成 **hotd0g**，在 iOS 27.3
+正式版真机上跑通：carrier 自动发现、免选文件夹，扫描一次认出 **25 项
+已锁定**的广告缓存，容器名逐个对应到 App，不再满屏「未知容器」。
+
+不做 MobileGestalt，不做别的系统修改——就一件事：开屏广告，锁死。
+
+> 本仓库为 muzifafa 的修复版，基于下列上游项目（GPL-3.0）。
 
 ## 致谢与来源
 
-- [jailbreakdotparty/Erosion](https://github.com/jailbreakdotparty/Erosion)：上游原作（GPL-3.0）。
-- [Kianuni/Erosion-CN](https://github.com/Kianuni/Erosion-CN)：开屏广告精准封锁功能
-  （`AdCacheBlockerView.swift`，扫描广告 SDK 缓存、清素材、目录锁 `0555`、
-  `.erosion_adlock` 哨兵文件）源自此 fork（GPL-3.0）。
-- [kolbicz/WQFiles](https://github.com/kolbicz/WQFiles)：hotd0g 链的容器枚举与
-  跨容器 `chmod` 实现参考（GPL-3.0-or-later）；hotd0g 原始研究见
-  [lostfnm/hotd0g](https://github.com/lostfnm/hotd0g)。
+- [jailbreakdotparty/Erosion](https://github.com/jailbreakdotparty/Erosion)：上游原作。
+- [Kianuni/Erosion-CN](https://github.com/Kianuni/Erosion-CN)：开屏广告精准封锁
+  （扫描广告 SDK 缓存、清素材、目录锁 `0555`、`.erosion_adlock` 哨兵）源自此 fork。
+- [kolbicz/WQFiles](https://github.com/kolbicz/WQFiles)：hotd0g 链容器枚举与跨容器
+  `chmod` 的实现参考；hotd0g 原始研究见 [lostfnm/hotd0g](https://github.com/lostfnm/hotd0g)。
 - 图标源自 Erosion 原项目的 PreviewIcon。
 
-## 本修复版做了什么
+## 这版做了什么
 
 1. **只提取开屏广告封锁**：保留 Erosion-CN 的扫描规则、路径库、白名单、
    清素材、哨兵与权限逻辑；不含 MobileGestalt 等其它功能。
